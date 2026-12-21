@@ -1,277 +1,103 @@
-# 🚚 Gebeta Delivery - Driver Application
+# Delivery Rider App — Mobile application for delivery riders
 
-Professional delivery driver application for Gebeta Delivery Service. Track orders, navigate to destinations, and manage deliveries efficiently.
+> React Native (Expo) app that lets delivery riders receive orders, navigate to pickups and drop-offs, share live location and track their earnings.
 
-## 📱 Features
+## Overview
 
-- ✅ Real-time order notifications
-- ✅ GPS navigation to pickup and delivery locations
-- ✅ Background location tracking during deliveries
-- ✅ Earnings tracking and analytics
-- ✅ QR code verification for orders
-- ✅ Order history and performance metrics
-- ✅ Firebase real-time synchronization
-- ✅ Offline support
-- ✅ Push notifications
+This is the rider (delivery person) side of a food delivery platform. Riders sign in with their phone account, get notified in real time when an order is cooked and ready for pickup, accept it, navigate to the restaurant and the customer, and confirm the hand-over with a verification code or QR scan. While a delivery is active the app streams the rider's position to Firebase Realtime Database so the customer and operations teams can follow it. It talks to the platform's Node.js REST API and Socket.IO server.
 
-## 🚀 Quick Start
+## Platform
 
-### Prerequisites
+- **Type:** Mobile app (React Native with Expo, Android first, iOS config included)
+- **Users:** Delivery riders
+- **Build and release:** EAS Build profiles in `eas.json` (production AAB, production APK, preview), Play Store submission through `eas submit`
 
-- Node.js 18+ 
-- npm or yarn
-- Expo CLI
-- EAS CLI (for building)
-- Android Studio (for Android development)
+## Tech stack
 
-### Installation
+| Layer | Technology |
+|---|---|
+| Framework | React Native 0.81, Expo SDK 54, React 19 |
+| Navigation | Expo Router (file-based, tab layout) |
+| State | React Context providers with `@nkzw/create-context-hook`, TanStack Query |
+| Real time | Socket.IO client, Firebase Realtime Database |
+| Maps and location | `react-native-maps`, `expo-location` (foreground and background) |
+| Device features | `expo-camera` (QR scanning), `expo-av` (order alert sound), `expo-keep-awake` |
+| Storage | AsyncStorage |
+| UI | Lucide icons, `expo-linear-gradient` |
+| Build | EAS Build and EAS Submit, native Android project in `android/` |
+
+## Integrations
+
+- **Platform REST API:** rider login, password reset by OTP, orders by status, available cooked orders, delivery verification, balance and withdrawals
+- **Socket.IO server:** live events such as `order:cooked`, `order:accepted`, `deliveryMessage` and `available-orders-count`
+- **Firebase Realtime Database:** live rider location under `deliveryGuys/{userId}` with current location, online status and location history (Firebase config is loaded from the backend at start-up)
+- **OSRM routing:** turn-by-turn route geometry between the rider, the restaurant and the customer
+- **Google Maps / Apple Maps / OpenStreetMap:** map tiles and hand-off to external navigation apps
+
+## Key features
+
+- Rider sign-in, password change and OTP-based password reset
+- Real-time notification of newly cooked orders, with an alert sound that riders can switch off
+- Accept orders and manage the delivery status from pickup to completion
+- Map screen with the route, distance and ETA to the restaurant and the customer
+- Background location tracking during deliveries, synced to Firebase
+- Delivery confirmation with a verification code or QR code scan
+- Order history with filters, and per-order detail screens
+- Earnings dashboard, balance, withdrawals and transaction history
+- Broadcast messages from operations shown inside the app
+
+## Screens / modules
+
+| Screen | Purpose |
+|---|---|
+| `app/login.js` | Sign in and OTP password reset |
+| `app/tabs/dashboard.js` | Online status, active order and today's summary |
+| `app/tabs/orders.js` | Available and assigned orders |
+| `app/tabs/history.js` | Completed deliveries |
+| `app/tabs/profile.js` | Rider profile, settings and password change |
+| `app/order/[orderId].js` | Order detail, status updates and verification |
+| `app/map.js` | Route map with distance and ETA |
+| `app/earnings.js` | Earnings analytics |
+| `app/transaction-history.js` | Deposits and withdrawals |
+
+## Project structure
+
+```
+app/          Expo Router screens (tabs, order detail, map, earnings)
+components/   order modal, QR scanner, verification modal, status manager, broadcast banner
+providers/    auth and delivery context (API calls, Socket.IO, order state)
+services/     location tracking and balance services
+utils/        logger, location helpers, notification settings
+android/      native Android project
+config.js     app, API and feature-flag configuration
+firebase.js   Firebase initialisation from backend-provided config
+```
+
+## Getting started
+
+**Requirements:** Node.js 18+, npm, Expo CLI, EAS CLI for builds, Android Studio or a device with a development build
 
 ```bash
-# Clone the repository
-git clone [repository-url]
-cd Delivery-man-mobile-application-
-
-# Install dependencies
 npm install
-
-# Start development server
-npm start
+npm start                 # Expo dev server
+npm run android           # run on Android
+npm run lint              # lint
+npm run build:android     # production AAB with EAS
+npm run build:android:apk # production APK with EAS
+npm run submit:android    # submit latest build to Play Store
 ```
 
-### Running on Device
+**Configuration:** the backend URL, socket URL and feature flags live in `config.js`; there is no `.env` file. A Google Maps key goes in `app.json` for Android maps.
 
-```bash
-# Android
-npm run android
+## More docs
 
-# Or scan QR code with Expo Go app
-```
+- [Previous README](docs/previous-README.md)
+- [Production checklist](PRODUCTION_CHECKLIST.md)
+- [Production readiness summary](PRODUCTION_READY_SUMMARY.md)
+- [Build commands](BUILD_COMMANDS.md) and [APK build instructions](BUILD_APK_INSTRUCTIONS.md)
+- [Play Store assets](PLAY_STORE_ASSETS.md)
+- [Privacy policy template](PRIVACY_POLICY_TEMPLATE.md) and [Terms and conditions](TERMS_AND_CONDITIONS.md)
 
-## 🔨 Building for Production
+## Author
 
-### First Time Setup
-
-```bash
-# Install EAS CLI
-npm install -g eas-cli
-
-# Login to Expo
-eas login
-
-# Configure project
-eas build:configure
-```
-
-### Build Commands
-
-```bash
-# Build production AAB for Play Store
-npm run build:android
-
-# Build APK for testing
-npm run build:android:apk
-
-# Check build status
-npm run build:status
-
-# Submit to Play Store
-npm run submit:android
-```
-
-## 📚 Documentation
-
-### Production Preparation
-- **[PRODUCTION_READY_SUMMARY.md](./PRODUCTION_READY_SUMMARY.md)** - Start here! Complete overview
-- **[PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md)** - Detailed pre-launch checklist
-- **[PLAY_STORE_ASSETS.md](./PLAY_STORE_ASSETS.md)** - Asset requirements and guidelines
-- **[BUILD_COMMANDS.md](./BUILD_COMMANDS.md)** - All build and deployment commands
-- **[PRIVACY_POLICY_TEMPLATE.md](./PRIVACY_POLICY_TEMPLATE.md)** - Privacy policy template
-
-### Key Configuration Files
-- **app.json** - App configuration and permissions
-- **eas.json** - Build profiles
-- **android/gradle.properties** - Android optimizations
-- **firebase.js** - Firebase configuration
-
-## 🎯 Project Structure
-
-```
-├── app/                    # Expo Router pages
-│   ├── tabs/              # Tab navigation screens
-│   ├── order/             # Order detail screens
-│   └── ...
-├── components/            # Reusable components
-├── providers/             # Context providers (auth, delivery)
-├── services/              # Business logic (location, balance)
-├── utils/                 # Utility functions
-├── assets/                # Images, fonts, sounds
-├── android/               # Native Android project
-└── docs/                  # Documentation (you're reading this!)
-```
-
-## 🔐 Environment Configuration
-
-### Required API Keys
-
-1. **Google Maps API Key**
-   - Add to `app.json` at line 63
-   - Enable Maps SDK for Android
-
-2. **Firebase Configuration**
-   - Fetched dynamically from backend API
-   - Configured in `firebase.js`
-
-## 🧪 Testing
-
-```bash
-# Run linter
-npm run lint
-
-# Test on emulator
-npm run android
-
-# Install specific APK
-adb install path/to/app.apk
-```
-
-## 📦 Technologies
-
-- **Framework**: React Native (Expo)
-- **Navigation**: Expo Router
-- **State Management**: React Context + Hooks
-- **Maps**: React Native Maps / Google Maps
-- **Real-time**: Socket.IO + Firebase Realtime Database
-- **Location**: Expo Location
-- **Camera**: Expo Camera (QR scanning)
-- **Build**: EAS Build
-- **Backend**: Node.js REST API
-
-## 🌟 Key Features Implementation
-
-### Location Tracking
-- Foreground and background location updates
-- Dynamic update intervals (configurable from backend)
-- Real-time Firebase synchronization
-- Efficient battery usage
-
-### Order Management
-- Real-time order notifications
-- One-tap accept/decline
-- QR code verification
-- Proof of delivery
-
-### Navigation
-- Integrated Google Maps
-- Turn-by-turn directions
-- ETA calculations
-- Proximity alerts
-
-## 🔧 Configuration
-
-### App Settings
-- Package: `com.delivery.gebeta`
-- Min SDK: 24 (Android 7.0)
-- Target SDK: 36
-- Version: 1.0.0
-
-### Permissions
-- Location (Foreground & Background)
-- Camera (QR scanning)
-- Vibration (Notifications)
-- Foreground Service (Location tracking)
-- Wake Lock (Keep app active)
-
-## 🚨 Important Notes
-
-### Before First Production Build
-
-1. ✅ Update `app.json` - Add Google Maps API key
-2. ✅ Create Play Store assets (screenshots, feature graphic)
-3. ✅ Host privacy policy
-4. ✅ Generate production keystore
-5. ✅ Test thoroughly on real devices
-
-### Security
-
-- **Never commit**:
-  - Keystore files (*.keystore)
-  - API keys in code
-  - Service account JSON
-  - Private keys
-
-- **Always backup**:
-  - Production keystore
-  - Keystore passwords
-  - API credentials
-
-## 📈 Performance Optimizations
-
-- ✅ ProGuard/R8 enabled
-- ✅ Resource shrinking enabled
-- ✅ Hermes JavaScript engine
-- ✅ New React Native architecture
-- ✅ Build caching
-- ✅ Code splitting
-
-## 🐛 Troubleshooting
-
-### Build fails
-```bash
-eas build --platform android --profile production --clear-cache
-```
-
-### Location not updating
-- Check permissions granted
-- Verify Firebase initialization
-- Check background location permission
-
-### Maps not showing
-- Verify API key in app.json
-- Enable Maps SDK in Google Cloud Console
-
-## 📞 Support
-
-- **Documentation**: See `/docs` folder
-- **Issues**: Create GitHub issue
-- **Email**: support@gebeta.com
-
-## 📄 License
-
-[Your License Here]
-
-## 👥 Contributors
-
-[Your Team Here]
-
----
-
-## 🎯 Production Status
-
-**Current Version**: 1.0.0  
-**Status**: ✅ Production Ready  
-**Last Updated**: November 2024
-
-### Ready for:
-- ✅ Internal testing
-- ✅ Beta testing
-- ✅ Play Store submission
-
-### TODO:
-- [ ] Add Google Maps API key
-- [ ] Create Play Store assets
-- [ ] Host privacy policy
-- [ ] Generate production keystore
-
----
-
-## 🔗 Quick Links
-
-- [Production Summary](./PRODUCTION_READY_SUMMARY.md)
-- [Build Guide](./BUILD_COMMANDS.md)
-- [Asset Guide](./PLAY_STORE_ASSETS.md)
-- [Checklist](./PRODUCTION_CHECKLIST.md)
-
----
-
-**Built with ❤️ for Gebeta Delivery**
-
+Built and maintained by **Venus Hailemeskel**, full stack developer.
